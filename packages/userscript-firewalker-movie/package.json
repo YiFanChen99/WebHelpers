@@ -1,6 +1,6 @@
 {
   "name": "@web-helpers/userscript-firewalker-movie",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "On a film review post of firewalker-movie.blogspot.com, add a button that copies the film's title, other titles, year and summary as one row of Google Sheet cells",
   "author": "YiFanChen99",

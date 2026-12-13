@@ -5,7 +5,7 @@
 ## Installation
 
 1. 安裝 [Tampermonkey](https://chrome.google.com/webstore/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo)。
-2. 打開 <https://yifanchen99.github.io/WebHelpers/firewalker-movie/Script.user.js>，按 `Install`。
+2. 打開 <https://raw.githubusercontent.com/YiFanChen99/WebHelpers/dist/firewalker-movie/Script.user.js>，按 `Install`。從這個網址裝，Tampermonkey 的腳本圖示才會連到這個 repo；它記的是第一次安裝的網址，之後重裝、更新都不會換。
 
 ## Usage
 

@@ -10,7 +10,11 @@
 
 import pkg from '../package.json' with { type: 'json' };
 
-const pagesBaseUrl = 'https://yifanchen99.github.io/WebHelpers/firewalker-movie';
+/**
+ * The same files as Pages, on the `dist` branch (see pages.yml). Installing and downloading from here
+ * lets Tampermonkey link the script to this repo; from github.io it links a nonexistent repo.
+ */
+const distBaseUrl = 'https://raw.githubusercontent.com/YiFanChen99/WebHelpers/dist/firewalker-movie';
 
 /** Repeated keys (`match`, `grant`) are expressed as arrays. */
 export const metadata = {
@@ -23,7 +27,7 @@ export const metadata = {
     match: ['https://firewalker-movie.blogspot.com/*/*/*.html*'],
     grant: ['GM_setClipboard'],
     icon: 'https://firewalker-movie.blogspot.com/favicon.ico',
-    downloadURL: `${pagesBaseUrl}/Script.user.js`,
+    downloadURL: `${distBaseUrl}/Script.user.js`,
 };
 
 /**
