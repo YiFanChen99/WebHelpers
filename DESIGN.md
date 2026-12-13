@@ -1,0 +1,34 @@
+# 設計紀錄
+
+為什麼這樣做、否決過什麼、實測查到的事實，只記其他文件沒寫的部分。只記現況，做了什麼看 `git log`。
+
+- 結構與開發指令：[README.md](README.md)；各 package 的行為：各自的 README
+
+## 工作規則
+
+- 直接 commit 在 `main`。push、GitHub 設定變更都先問使用者。
+- 版本照 `.agents/skills/version-bump`。
+- 驗證：`pnpm check`、`pnpm -r test`、`pnpm -r build`。動到 userscript 的頁面行為時，在它的 `test/` 加測試（vitest + happy-dom），再用 happy-dom 對 `dist` 跑一次 smoke test。真實瀏覽器實測由使用者做。
+- 名稱用完整單字，不用縮寫。library 用功能命名，userscript 叫 `userscript-<網站>`。
+- repo 是公開的：測試 fixture 只留測試要用的片段，不存別人的整篇文章。
+- 新的決策、否決的方案、查到的事實，補進本文件；其他文件已經寫了的不重複。
+
+## 架構
+
+- 工具鏈跟 game-watchlist-keeper 相同（pnpm workspace + TypeScript + esbuild + vitest，GitHub Pages 發佈）。
+- 擷取邏輯先放在 userscript 自己的 `src/`，等有第二個 package 要用才拆成 library。
+
+## userscript-firewalker-movie
+
+欄位與行為見它的 [README](packages/userscript-firewalker-movie/README.md)。
+
+- 第 4、5 格固定留空，給使用者自己填。
+- 中文片名不放進片名那格，因為跟第 1 格的片名重複。
+- 只把年份的全形數字轉成半形，其他欄位保留原文：整格做全形轉半形會把「，」「。」也轉掉。
+- 缺欄位時那格留空、照樣複製，不提示。
+- 只在單篇文章頁加按鈕，首頁、標籤頁、搜尋頁這些列表頁不加。
+
+### 頁面結構（2026-12 實測）
+
+- 標題在 `h3.post-title`，例如 `《暴雪》當各懷鬼胎的人被一件事糾纏在一起時…`。
+- 內文在 `div.post-body`，開頭是一個表格，右邊那格是 `標籤：值` 的行，用 `<br>` 分隔，冒號是全形。片長和年份在同一行，中間用全形空白隔開；數字是全形。表格後面接 `<hr />` 才是影評內文。
