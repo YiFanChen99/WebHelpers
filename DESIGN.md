@@ -17,6 +17,7 @@
 
 - 工具鏈跟 game-watchlist-keeper 相同（pnpm workspace + TypeScript + esbuild + vitest，GitHub Pages 發佈）。
 - 擷取邏輯先放在 userscript 自己的 `src/`，等有第二個 package 要用才拆成 library。
+- **安裝網址與 `@downloadURL` 用 `dist` 分支的 raw 網址，Pages 照常發佈**：`pages.yml` 部署完 Pages 後，把同一份 `_site/` 以一個沒有 parent 的 commit 強制推到 `dist`，分支永遠只有一個 commit、路徑跟 Pages 相同。原因：Tampermonkey 腳本列表的腳本圖示連結是從安裝網址推的（依序取第一次安裝的網址、`@downloadURL`、`@updateURL`），`raw.githubusercontent.com/<user>/<repo>/…` 推成這個 repo，`<user>.github.io/<repo>/…` 卻推成不存在的 `github.com/<user>/<user>.github.io`。已安裝的腳本重裝、更新都沿用第一次的安裝網址，要刪除、從回收桶永久刪除後再從 raw 網址安裝才會換。Pages 不能停：從 Pages 裝的舊安裝要從那裡更新一次才會讀到新的 `@downloadURL`。細節與否決的方案見 game-watchlist-keeper 的 DESIGN.md。
 
 ## userscript-firewalker-movie
 
