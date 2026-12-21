@@ -8,6 +8,7 @@ pnpm workspace monorepo，每個 `packages/*` 都是獨立的 node module，以 
 
 | package | 類型 | 說明 |
 |---|---|---|
+| [`userscript-epic-games`](packages/userscript-epic-games/) | userscript | Epic Games Store 的遊戲頁面：自動填好年齡確認的出生日期並按「繼續」 |
 | [`userscript-firewalker-movie`](packages/userscript-firewalker-movie/) | userscript | firewalker-movie.blogspot.com 的影評文章：一鍵複製片名、其他語言片名、年份、一言以蔽之，貼進 Google Sheet 就是一列 |
 
 ## Development

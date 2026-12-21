@@ -19,6 +19,21 @@
 - 擷取邏輯先放在 userscript 自己的 `src/`，等有第二個 package 要用才拆成 library。
 - **安裝網址與 `@downloadURL` 用 `dist` 分支的 raw 網址，Pages 照常發佈**：`pages.yml` 部署完 Pages 後，把同一份 `_site/` 以一個沒有 parent 的 commit 強制推到 `dist`，分支永遠只有一個 commit、路徑跟 Pages 相同。原因：Tampermonkey 腳本列表的腳本圖示連結是從安裝網址推的（依序取第一次安裝的網址、`@downloadURL`、`@updateURL`），`raw.githubusercontent.com/<user>/<repo>/…` 推成這個 repo，`<user>.github.io/<repo>/…` 卻推成不存在的 `github.com/<user>/<user>.github.io`。已安裝的腳本重裝、更新都沿用第一次的安裝網址，要刪除、從回收桶永久刪除後再從 raw 網址安裝才會換。Pages 不能停：從 Pages 裝的舊安裝要從那裡更新一次才會讀到新的 `@downloadURL`。細節與否決的方案見 game-watchlist-keeper 的 DESIGN.md。
 
+## userscript-epic-games
+
+行為見它的 [README](packages/userscript-epic-games/README.md)。
+
+- 用操作畫面的方式填，不直接寫 `egs_age_gate_dob` cookie：cookie 是商店內部的實作，下拉選單的操作方式是頁面上看得到的行為。
+- 年、月、日從選項判斷（有大於 31 的數字是年、12 個選項是月、其他是日），不靠 `aria-label` 或順序：標籤跟著語系，順序也可能跟著語系變。
+- `@match` 整個 `store.epicgames.com`：商店是單頁應用，從首頁點進遊戲頁不會重新載入腳本。
+
+### 頁面結構（2026-12 實測）
+
+- 年齡確認是 `section[data-testid="content-gate"][role="dialog"]`，裡面有三個 `div[role="combobox"]`，`aria-label` 依序是 `年`、`月`、`日`（zh-Hant），以及 disabled 的 `<button>` 繼續；返回商店是 `<a>`。
+- combobox 是 floating-ui 的自製元件：在 combobox 上發 `mousedown` 就打開，選項以 `[role="listbox"] [role="option"]` 渲染在 gate 末端的 `data-floating-ui-portal` 裡，文字是補零的數字（`05`）。年從今年列到 120 年前。
+- 對選項發 `click` 就選定並收起清單；三格都選了，繼續才解除 disabled。
+- 按下繼續後商店寫入 session cookie `egs_age_gate_dob=1988-05-05`（`path=/`，沒有期限），所以關掉瀏覽器前不會再問，重開後又會出現。
+
 ## userscript-firewalker-movie
 
 欄位與行為見它的 [README](packages/userscript-firewalker-movie/README.md)。
