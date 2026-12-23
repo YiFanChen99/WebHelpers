@@ -24,6 +24,7 @@
 - 跟 userscript 放在同一個 repo，共用工具鏈。`collect-pages.mjs` 只收 `userscript-` 開頭的 package，所以 Apps Script 不會發佈到 Pages。它也沒有版本號要 bump，選單執行的是 clasp push 上去的線上 HEAD。
 - 建置照 game-watchlist-keeper 的 `packages/apps-script`：esbuild 打包成一個 IIFE，每個 entry point 在 footer 宣告成全域 function，因為 Apps Script 只認得頂層的 function 宣告。
 - 邏輯放在不碰 Apps Script 的模組裡，用 vitest 測。repo 是公開的，所以測試資料都是編的，不放試算表的真實內容。
+- clasp 3 的陷阱（2026-12 實測）：`create-script` 帶 `--type sheets` 會新建一份試算表來綁，`--parentId` 被忽略；要綁在既有試算表上就只給 `--parentId`、不給 `--type`。工作目錄的磁碟代號是小寫（`e:\…`，VS Code 的終端機常這樣）時，clasp 比對 realpath 會誤判 `dist` 是 symlink，報 `Security Error: Content directory is a symlink`；在大寫路徑（`E:\…`）下執行就好。
 
 ## apps-script-body-condition
 
