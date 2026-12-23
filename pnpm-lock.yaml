@@ -30,6 +30,15 @@ importers:
         specifier: 5.0.3
         version: 5.0.3(@types/node@26.6.12)(happy-dom@20.14.5)(vite@8.4.2(@types/node@26.6.12))
 
+  packages/apps-script-body-condition:
+    devDependencies:
+      '@types/google-apps-script':
+        specifier: ^2.0.13
+        version: 2.0.19
+      esbuild:
+        specifier: ^0.25.0
+        version: 0.25.12
+
   packages/userscript-epic-games:
     devDependencies:
       '@types/tampermonkey':
@@ -402,6 +411,9 @@ packages:
 
   '@types/estree@1.0.11':
     resolution: {integrity: sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==}
+
+  '@types/google-apps-script@2.0.19':
+    resolution: {integrity: sha512-H6TarjIyNH9toktEQdqfj8fSySOTUS+jcH92fEijHsfKtjkgXauK8KaGbn7NzrV9fjpRDVVtGPpwEFUeIwLdyQ==}
 
   '@types/json-schema@7.0.15':
     resolution: {integrity: sha512-5+fP8P8MFNC+AyZCDxrB2pkZFPGzqQWUzpSeuuVLvm8VMcorNYavBqoFcxK8bQz4Qsbn4oUEEem4wDLfcysGHA==}
@@ -1257,6 +1269,8 @@ snapshots:
   '@types/deep-eql@4.0.2': {}
 
   '@types/estree@1.0.11': {}
+
+  '@types/google-apps-script@2.0.19': {}
 
   '@types/json-schema@7.0.15': {}
 

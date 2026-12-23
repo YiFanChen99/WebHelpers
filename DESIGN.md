@@ -9,7 +9,7 @@
 - 直接 commit 在 `main`。push、GitHub 設定變更都先問使用者。
 - 版本照 `.agents/skills/version-bump`。
 - 驗證：`pnpm check`、`pnpm -r test`、`pnpm -r build`。動到 userscript 的頁面行為時，在它的 `test/` 加測試（vitest + happy-dom），再用 happy-dom 對 `dist` 跑一次 smoke test。真實瀏覽器實測由使用者做。
-- 名稱用完整單字，不用縮寫。library 用功能命名，userscript 叫 `userscript-<網站>`。
+- 名稱用完整單字，不用縮寫。library 用功能命名，userscript 叫 `userscript-<網站>`，Apps Script 叫 `apps-script-<試算表>`。
 - repo 是公開的：測試 fixture 只留測試要用的片段，不存別人的整篇文章。
 - 新的決策、否決的方案、查到的事實，補進本文件；其他文件已經寫了的不重複。
 
@@ -18,6 +18,22 @@
 - 工具鏈跟 game-watchlist-keeper 相同（pnpm workspace + TypeScript + esbuild + vitest，GitHub Pages 發佈）。
 - 擷取邏輯先放在 userscript 自己的 `src/`，等有第二個 package 要用才拆成 library。
 - **安裝網址與 `@downloadURL` 用 `dist` 分支的 raw 網址，Pages 照常發佈**：`pages.yml` 部署完 Pages 後，把同一份 `_site/` 以一個沒有 parent 的 commit 強制推到 `dist`，分支永遠只有一個 commit、路徑跟 Pages 相同。原因：Tampermonkey 腳本列表的腳本圖示連結是從安裝網址推的（依序取第一次安裝的網址、`@downloadURL`、`@updateURL`），`raw.githubusercontent.com/<user>/<repo>/…` 推成這個 repo，`<user>.github.io/<repo>/…` 卻推成不存在的 `github.com/<user>/<user>.github.io`。已安裝的腳本重裝、更新都沿用第一次的安裝網址，要刪除、從回收桶永久刪除後再從 raw 網址安裝才會換。Pages 不能停：從 Pages 裝的舊安裝要從那裡更新一次才會讀到新的 `@downloadURL`。細節與否決的方案見 game-watchlist-keeper 的 DESIGN.md。
+
+## Apps Script
+
+- 跟 userscript 放在同一個 repo，共用工具鏈。`collect-pages.mjs` 只收 `userscript-` 開頭的 package，所以 Apps Script 不會發佈到 Pages。它也沒有版本號要 bump，選單執行的是 clasp push 上去的線上 HEAD。
+- 建置照 game-watchlist-keeper 的 `packages/apps-script`：esbuild 打包成一個 IIFE，每個 entry point 在 footer 宣告成全域 function，因為 Apps Script 只認得頂層的 function 宣告。
+- 邏輯放在不碰 Apps Script 的模組裡，用 vitest 測。repo 是公開的，所以測試資料都是編的，不放試算表的真實內容。
+
+## apps-script-body-condition
+
+行為見它的 [README](packages/apps-script-body-condition/README.md)。
+
+- 工作表用 gid 找，不用名稱：使用者指定只作用在「記錄」（gid `1108333777`），在副本上不會動作。
+- 總結列由資料決定（最上面一筆有入睡的隔天），不看選取的格子：這是使用者的規則，量測日就是最後一筆入睡的隔天。
+- G、M 自己算，R2、S2 只拿來複查：R2、S2 是整欄的平均，S 或更新的日子已經填了 C 時就會跟這期的平均不同，所以不符時只在確認框標 ⚠，不拒絕。
+- 平均寫成數值，不寫公式，跟手動總結時一樣，刪列後也不會變成 `#REF!`。F 的公式要等刪完列才寫，先寫的話參照的列會被刪掉。
+- 規則是從 2026-12-23 那次手動總結前（「「記錄」的副本」）後（「記錄」）的差異歸納的。用副本的資料模擬總結，結果跟「記錄」只差手動輸入的量測值和之後新填的一天。
 
 ## userscript-epic-games
 
