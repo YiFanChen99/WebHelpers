@@ -137,7 +137,14 @@ describe('planSummary', () => {
         expect(plan.snackMatchesCheck).toBe(false);
         expect(plan.sleepMatchesCheck).toBe(false);
         expect(plan.checkSleep).toBeNull();
-        expect(describeSummary(plan)).toMatch(/^⚠ 平均零食跟 R2（999）不符。\n⚠ 平均入睡跟 S2（找不到）不符。/);
+        expect(describeSummary(plan)).toContain('平均零食：300（⚠ R2：999）\n平均入睡：1.92（⚠ S2：找不到）');
+    });
+
+    it('counts R2 and S2 as matching once rounded like G and M', () => {
+        const plan = planSummary(snapshot(typicalDays(), { snack: 299.5, sleep: 1.9167 }));
+
+        expect(plan.snackMatchesCheck).toBe(true);
+        expect(plan.sleepMatchesCheck).toBe(true);
     });
 
     it('needs no rows to delete when only the previous summary day has data', () => {
@@ -151,7 +158,7 @@ describe('planSummary', () => {
 
         expect(plan).toMatchObject({ summaryRow: 4, previousSummaryRow: 5, dayCount: 1 });
         expect(deletedRowCount(plan)).toBe(0);
-        expect(describeSummary(plan)).not.toContain('刪掉');
+        expect(describeSummary(plan)).not.toContain('刪除');
     });
 
     it('refuses when no day has 入睡', () => {
@@ -186,20 +193,28 @@ describe('planSummary', () => {
         expect(() => planSummary(snapshot(days))).toThrow('第 8 列的零食熱量不是數字');
     });
 
-    it('describes what it will write and delete', () => {
+    it('describes what it will write and delete, leaving out matching checks', () => {
+        expect(describeSummary(planSummary(snapshot(typicalDays())))).toBe([
+            '總結到12/23，共3天',
+            '平均零食：300',
+            '平均入睡：1.92',
+            '備註：晚睡',
+            '會刪除8-9列（共2）',
+        ].join('\n'));
+    });
+
+    it('shows what G or M held before when it differs', () => {
         const days = typicalDays();
         days[3]!.averageSnack = 280;
 
-        expect(describeSummary(planSummary(snapshot(days)))).toBe([
-            '總結到第 7 列（12/23）',
-            '期間：12/20–12/22，共 3 天',
-            '平均零食：300（原本 280）（R2：300.33）',
-            '平均入睡：1.92（S2：1.92）',
-            '備註：晚睡',
-            '',
-            '刪掉第 8–9 列（12/22–12/21，2 天的每日資料），',
-            '清空第 10 列（12/20）的零食熱量、入睡。',
-        ].join('\n'));
+        expect(describeSummary(planSummary(snapshot(days)))).toContain('平均零食：300（原本 280）\n');
+    });
+
+    it('leaves out a blank note', () => {
+        const days = typicalDays();
+        delete days[5]!.note;
+
+        expect(describeSummary(planSummary(snapshot(days)))).not.toContain('備註');
     });
 
     it('tells plans apart by what they would write', () => {

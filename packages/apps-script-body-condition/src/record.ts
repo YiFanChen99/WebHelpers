@@ -261,8 +261,9 @@ export function planSummary(snapshot: Snapshot): SummaryPlan {
         averageSleep: roundedSleep,
         checkSnack,
         checkSleep,
-        snackMatchesCheck: checkSnack === roundTo(averageSnack, 2),
-        sleepMatchesCheck: checkSleep === roundedSleep,
+        // Compared as written: G is a whole number, M two decimals.
+        snackMatchesCheck: checkSnack !== null && roundTo(checkSnack, 0) === roundTo(averageSnack, 0),
+        sleepMatchesCheck: checkSleep !== null && roundTo(checkSleep, 2) === roundedSleep,
         previousAverageSnack: cell(snapshot, summaryRow, columns.averageSnack) ?? '',
         previousAverageSleep: cell(snapshot, summaryRow, columns.averageSleep) ?? '',
         note: notes.filter(Boolean).join(noteSeparator),
@@ -291,34 +292,25 @@ function withPrevious(value: number, previous: CellValue): string {
     return isBlank(previous) || previous === value ? String(value) : `${value}（原本 ${String(previous)}）`;
 }
 
-const shown = (value: number | null) => (value === null ? '找不到' : String(value));
+/** An average, with its check cell only when they differ. */
+function averageLine(title: string, value: number, previous: CellValue, checkName: string, check: number | null, matches: boolean): string {
+    const line = `${title}：${withPrevious(value, previous)}`;
+    return matches ? line : `${line}（⚠ ${checkName}：${check ?? '找不到'}）`;
+}
 
 /** The confirmation shown before summarizing. */
 export function describeSummary(plan: SummaryPlan): string {
-    const lastDay = addDays(plan.summaryDate, -1);
-    const lines: string[] = [];
-    if (!plan.snackMatchesCheck) {
-        lines.push(`⚠ ${ColumnTitle.averageSnack}跟 R2（${shown(plan.checkSnack)}）不符。`);
+    const lines = [
+        `總結到${formatDate(plan.summaryDate)}，共${plan.dayCount}天`,
+        averageLine(ColumnTitle.averageSnack, plan.averageSnack, plan.previousAverageSnack, 'R2', plan.checkSnack, plan.snackMatchesCheck),
+        averageLine(ColumnTitle.averageSleep, plan.averageSleep, plan.previousAverageSleep, 'S2', plan.checkSleep, plan.sleepMatchesCheck),
+    ];
+    if (plan.note) {
+        lines.push(`${ColumnTitle.note}：${plan.note}`);
     }
-    if (!plan.sleepMatchesCheck) {
-        lines.push(`⚠ ${ColumnTitle.averageSleep}跟 S2（${shown(plan.checkSleep)}）不符。`);
-    }
-    if (lines.length) {
-        lines.push('');
-    }
-    lines.push(
-        `總結到第 ${plan.summaryRow} 列（${formatDate(plan.summaryDate)}）`,
-        `期間：${formatDate(plan.previousSummaryDate)}–${formatDate(lastDay)}，共 ${plan.dayCount} 天`,
-        `${ColumnTitle.averageSnack}：${withPrevious(plan.averageSnack, plan.previousAverageSnack)}（R2：${shown(plan.checkSnack)}）`,
-        `${ColumnTitle.averageSleep}：${withPrevious(plan.averageSleep, plan.previousAverageSleep)}（S2：${shown(plan.checkSleep)}）`,
-        `${ColumnTitle.note}：${plan.note || '（無）'}`,
-        '',
-    );
     const deleted = deletedRowCount(plan);
     if (deleted) {
-        const lastDeleted = plan.previousSummaryRow - 1;
-        lines.push(`刪掉第 ${plan.newestDayRow}–${lastDeleted} 列（${formatDate(lastDay)}–${formatDate(addDays(plan.previousSummaryDate, 1))}，${deleted} 天的每日資料），`);
+        lines.push(`會刪除${plan.newestDayRow}-${plan.previousSummaryRow - 1}列（共${deleted}）`);
     }
-    lines.push(`清空第 ${plan.previousSummaryRow} 列（${formatDate(plan.previousSummaryDate)}）的${ColumnTitle.snack}、${ColumnTitle.sleep}。`);
     return lines.join('\n');
 }
